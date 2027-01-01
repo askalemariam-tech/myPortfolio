@@ -1,8 +1,13 @@
 import nodemailer from "nodemailer";
 
 export default async function handler(request, response) {
+  if (request.method === "GET") {
+    const recipient = process.env.CONTACT_TO_EMAIL;
+    if (!recipient) return response.status(500).json({ error: "Contact email is not configured." });
+    return response.status(200).json({ recipient });
+  }
   if (request.method !== "POST") {
-    response.setHeader("Allow", "POST");
+    response.setHeader("Allow", "GET, POST");
     return response.status(405).json({ error: "Method not allowed." });
   }
 

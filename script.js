@@ -189,6 +189,8 @@ document.getElementById("cf").addEventListener("submit", (event) => {
   const form = event.currentTarget;
   const submitButton = form.querySelector('button[type="submit"]');
   const status = document.getElementById("contactStatus");
+  const fallback = document.getElementById("contactEmailFallback");
+  fallback.hidden = true;
   const formData = new FormData(form);
   const senderName = formData.get("name");
   const senderEmail = formData.get("email");
@@ -237,6 +239,7 @@ document.getElementById("cf").addEventListener("submit", (event) => {
       form.reset();
     })
     .catch((error) => {
+      fallback.hidden = false;
       status.dataset.state = "error";
       if (error.name === "AbortError") {
         status.textContent = "The email service timed out. Please try again.";
@@ -251,6 +254,24 @@ document.getElementById("cf").addEventListener("submit", (event) => {
       submitButton.disabled = false;
       submitButton.textContent = "Send Message";
     });
+});
+
+document.getElementById("contactEmailFallback").addEventListener("click", async () => {
+  const form = document.getElementById("cf");
+  if (!form.reportValidity()) return;
+  const fields = new FormData(form);
+  const status = document.getElementById("contactStatus");
+  try {
+    const response = await fetch("/api/contact");
+    const data = await response.json();
+    if (!response.ok || !data.recipient) throw new Error();
+    const subject = fields.get("subject") || "Portfolio message";
+    const body = `${fields.get("message")}\n\nFrom: ${fields.get("name")} (${fields.get("email")})`;
+    window.location.href = `mailto:${encodeURIComponent(data.recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    status.textContent = "Your email app should open with your message. Send it from there.";
+  } catch {
+    status.textContent = "Could not load the contact email. Please try again.";
+  }
 });
 
 const backToTop = document.getElementById("up");
