@@ -1,6 +1,10 @@
 {
   "name": "my-portfolio",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server.js"
+  },
   "dependencies": {
     "nodemailer": "^10.6.7"
   }

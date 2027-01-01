@@ -229,6 +229,9 @@ document.getElementById("cf").addEventListener("submit", (event) => {
         }
         throw new Error(result?.error || "Unable to send message.");
       }
+      if (result?.ok !== true) {
+        throw new Error("Email service unavailable. Please try again later.");
+      }
       status.dataset.state = "success";
       status.textContent = "Your message has been sent.";
       form.reset();
